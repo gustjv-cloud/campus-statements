@@ -1794,7 +1794,7 @@
       if (variant === "thumb") {
         return `<span class="spr thumb ${cls || ""}" role="img" aria-label="${a}" style="background-image:url('${c.s}')"></span>`;
       }
-      const py = c.sh > c.h ? -(c.y / (c.sh - c.h) * 100) : 0;
+      const py = c.sh > c.h ? (c.y / (c.sh - c.h) * 100) : 0;
       return `<span class="spr full ${cls || ""}" role="img" aria-label="${a}" style="background-image:url('${c.s}');aspect-ratio:${c.w}/${c.h};background-position:0 ${py.toFixed(4)}%"></span>`;
     }
 
