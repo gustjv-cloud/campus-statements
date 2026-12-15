@@ -229,6 +229,16 @@
       flex-wrap: wrap;
     }
 
+    .stance-panel.collapsed .stance-panel-head {
+      margin-bottom: 0;
+    }
+
+    .stance-head-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     .stance-panel-title {
       font-size: 12.5px;
       font-weight: 700;
@@ -1450,8 +1460,12 @@
       <div class="stance-panel" id="stanceFilters">
         <div class="stance-panel-head">
           <span class="stance-panel-title">찬반 분포 한눈에</span>
-          <button class="reset-chip chip active" data-stance="all">전체 389건 보기</button>
+          <div class="stance-head-actions">
+            <button class="reset-chip chip active" data-stance="all">전체 389건 보기</button>
+            <button class="chip" id="stanceToggleBtn" type="button">접기</button>
+          </div>
         </div>
+        <div id="stancePanelBody">
         <div class="scoreboard">
           <div class="score-side">
             <div class="score-label"><span class="dot" style="background:var(--accent)"></span>비판·우려</div>
@@ -1484,6 +1498,7 @@
             <span class="label"><span class="dot" style="background:var(--mixed)"></span>찬반 혼재</span>
             <span class="numline"><span class="num">7</span><span class="pct">1.8%</span></span>
           </button>
+        </div>
         </div>
       </div>
 
@@ -2443,6 +2458,19 @@
         syncMapUI("all");
         renderGrid();
       });
+
+      const stanceToggleBtn = document.getElementById("stanceToggleBtn");
+      const stanceBody = document.getElementById("stancePanelBody");
+      const stancePanel = document.getElementById("stanceFilters");
+      if (stanceToggleBtn && stanceBody && stancePanel) {
+        stanceToggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const hidden = stanceBody.style.display === "none";
+          stanceBody.style.display = hidden ? "" : "none";
+          stancePanel.classList.toggle("collapsed", !hidden);
+          stanceToggleBtn.textContent = hidden ? "접기" : "펼치기";
+        });
+      }
 
       const toggleBtn = document.getElementById("mapToggleBtn");
       const mapBody = document.getElementById("mapGridBody");
