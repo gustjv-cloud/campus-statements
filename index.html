@@ -771,6 +771,56 @@
       border-color: var(--ink);
     }
 
+    .vote-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .vote-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .vote-btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .vote-btn:disabled {
+      cursor: default;
+      opacity: 0.52;
+    }
+
+    .vote-btn.voted-up {
+      opacity: 1 !important;
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+    }
+
+    .vote-btn.voted-down {
+      opacity: 1 !important;
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+
     .load-more-wrap {
       text-align: center;
       margin-top: 22px;
@@ -1426,6 +1476,8 @@
         }
         if (currentSort === "popular") {
           const popScore = (x) =>
+            ((voteCounts[x.id] && voteCounts[x.id].up) || 0) * 2 -
+            ((voteCounts[x.id] && voteCounts[x.id].down) || 0) +
             getVideos(x).length * 5 +
             getImages(x).length * 3 +
             (Array.isArray(x.snsLinks) ? x.snsLinks.length * 3 : (x.sns_url ? 2 : 0)) +
@@ -1540,10 +1592,12 @@
                 ${hasImg ? `<button class="btn" onclick="openModal('${item.id}', 'image')">사진</button>` : ""}
                 ${hasVid ? `<button class="btn" onclick="openModal('${item.id}', 'video')">영상</button>` : ""}
               </div>
+              ${renderVoteBar(item.id)}
             </div>
           </article>
         `;
       }).join("");
+      loadVotesForVisible(visible.map((x) => x.id));
     }
 
     function renderModalContent() {
@@ -1634,6 +1688,7 @@
           footerNote.textContent = activeItem.full_text_status === "partial_quotes" ? "보도 인용문 수록" : "요약·원문 링크";
         }
 
+        parts.push(renderVoteBar(activeItem.id));
         content.innerHTML = parts.join("");
       } else if (activeTab === "image" && imgs.length) {
         content.innerHTML = imgs.map((im) => `
@@ -2062,6 +2117,105 @@
         renderGrid();
       });
     })();
+
+    const voteCounts = {};
+
+    function getMyVote(id) {
+      try {
+        const v = localStorage.getItem("kc_vote_" + id);
+        return v === "up" || v === "down" ? v : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function setMyVote(id, type) {
+      try {
+        localStorage.setItem("kc_vote_" + id, type);
+      } catch (_) {}
+    }
+
+    function renderVoteBar(id) {
+      const my = getMyVote(id);
+      const c = voteCounts[id] || { up: 0, down: 0 };
+      const upVal = my === "up" && c.up === 0 ? 1 : c.up;
+      const downVal = my === "down" && c.down === 0 ? 1 : c.down;
+      const dis = my ? "disabled" : "";
+      const upCls = my === "up" ? " voted-up" : "";
+      const downCls = my === "down" ? " voted-down" : "";
+      return `
+        <div class="vote-bar" data-vote-id="${escapeHtml(id)}">
+          <button type="button" class="vote-btn${upCls}" data-vote-type="up" ${dis} onclick="castVote('${escapeHtml(id)}','up')">👍 추천 <span>${upVal}</span></button>
+          <button type="button" class="vote-btn${downCls}" data-vote-type="down" ${dis} onclick="castVote('${escapeHtml(id)}','down')">👎 비추천 <span>${downVal}</span></button>
+        </div>
+      `;
+    }
+
+    function syncVoteUI(id) {
+      const my = getMyVote(id);
+      const c = voteCounts[id] || { up: 0, down: 0 };
+      const upVal = my === "up" && c.up === 0 ? 1 : c.up;
+      const downVal = my === "down" && c.down === 0 ? 1 : c.down;
+      document.querySelectorAll(`.vote-bar[data-vote-id="${CSS.escape(id)}"]`).forEach((bar) => {
+        const upBtn = bar.querySelector('[data-vote-type="up"]');
+        const downBtn = bar.querySelector('[data-vote-type="down"]');
+        if (upBtn) {
+          upBtn.disabled = !!my;
+          upBtn.classList.toggle("voted-up", my === "up");
+          const s = upBtn.querySelector("span");
+          if (s) s.textContent = upVal;
+        }
+        if (downBtn) {
+          downBtn.disabled = !!my;
+          downBtn.classList.toggle("voted-down", my === "down");
+          const s = downBtn.querySelector("span");
+          if (s) s.textContent = downVal;
+        }
+      });
+    }
+
+    window.castVote = async function(id, type) {
+      if (type !== "up" && type !== "down") return;
+      if (getMyVote(id)) return;
+      setMyVote(id, type);
+      const cur = voteCounts[id] || { up: 0, down: 0 };
+      voteCounts[id] = {
+        up: cur.up + (type === "up" ? 1 : 0),
+        down: cur.down + (type === "down" ? 1 : 0)
+      };
+      syncVoteUI(id);
+      if (location.protocol !== "https:" && location.protocol !== "http:") return;
+      try {
+        const r = await fetch(`/api/votes?id=${encodeURIComponent(id)}&hit=${type}`, { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          if (typeof d.up === "number" && typeof d.down === "number") {
+            voteCounts[id] = { up: d.up, down: d.down };
+            syncVoteUI(id);
+          }
+        }
+      } catch (_) {}
+    };
+
+    async function loadVotesForVisible(ids) {
+      if (location.protocol !== "https:" && location.protocol !== "http:") return;
+      const pending = ids.filter((id) => !voteCounts[id]);
+      for (let i = 0; i < pending.length; i += 30) {
+        const chunk = pending.slice(i, i + 30);
+        try {
+          const r = await fetch(`/api/votes?ids=${chunk.map(encodeURIComponent).join(",")}`, { cache: "no-store" });
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.votes) {
+              Object.keys(d.votes).forEach((k) => {
+                voteCounts[k] = d.votes[k];
+                syncVoteUI(k);
+              });
+            }
+          }
+        } catch (_) {}
+      }
+    }
 
     (async function initVisitorCounter() {
       try {
