@@ -1630,6 +1630,8 @@
   
 
     (function initKoreaMap() {
+      let activeRegion = "all";
+      const regionSelect = document.getElementById("regionSelect");
       const stats = {};
       for (const s of STATEMENTS) {
         const r = s.region || "기타";
