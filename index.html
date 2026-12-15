@@ -816,6 +816,7 @@
         <span>수록 자료: <strong>379건</strong></span>
         <span>비판·우려 <strong>316</strong> · 찬성·파면 <strong>56</strong> · 찬반혼재 <strong>7</strong></span>
         <span>사진 <strong>32건</strong> · SNS 링크 <strong>120건</strong> · 초·중·고 <strong>11건</strong></span>
+        <span id="visitorStat" style="display:none;">오늘 방문 <strong id="todayVisits">-</strong> · 누적 <strong id="totalVisits">-</strong></span>
       </div>
     </header>
 
@@ -1264,6 +1265,30 @@
         btn.classList.add("active");
         visibleLimit = PAGE_SIZE;
         renderGrid();
+
+    (async function initVisitorCounter() {
+      try {
+        if (location.protocol !== "https:" && location.protocol !== "http:") return;
+        const todayKst = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+        const ns = "korea-campus-2026";
+        let countedToday = false;
+        try { countedToday = localStorage.getItem("kc_vday") === todayKst; } catch (_) {}
+        const mode = countedToday ? "get" : "hit";
+        const [rDay, rTot] = await Promise.all([
+          fetch(`https://abacus.jasoncameron.dev/${mode}/${ns}/day-${todayKst}`),
+          fetch(`https://abacus.jasoncameron.dev/${mode}/${ns}/total`)
+        ]);
+        if (!rDay.ok || !rTot.ok) return;
+        const dDay = await rDay.json();
+        const dTot = await rTot.json();
+        if (typeof dDay.value !== "number" || typeof dTot.value !== "number") return;
+        try { localStorage.setItem("kc_vday", todayKst); } catch (_) {}
+        document.getElementById("todayVisits").textContent = dDay.value.toLocaleString("ko-KR") + "명";
+        document.getElementById("totalVisits").textContent = dTot.value.toLocaleString("ko-KR") + "명";
+        document.getElementById("visitorStat").style.display = "inline";
+      } catch (_) {}
+    })();
+
       });
     }
 
