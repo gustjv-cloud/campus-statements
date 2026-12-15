@@ -1041,6 +1041,15 @@
     .krt-bar { display: flex; height: 4px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,0.15); margin-bottom: 5px; }
     .krt-univs { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px; }
     .krt-u { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #faf8f3; }
+    .zone-hint { font-size: 11px; color: var(--muted); margin: 6px 0 8px; }
+    .zone-groups { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
+    .zone-box { background: rgba(255,255,255,0.55); border: 1px solid rgba(28,25,23,0.08); border-radius: 10px; padding: 8px 10px; }
+    .zone-head { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); cursor: pointer; margin-bottom: 6px; }
+    .zone-head:hover, .zone-head.is-picked { color: var(--accent); }
+    .zone-cnt { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .univ-tag.is-picked { background: var(--navy) !important; color: #fff !important; border-color: var(--navy) !important; }
+    .active-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(30,58,95,0.08); border: 1px solid rgba(30,58,95,0.2); border-radius: 8px; padding: 6px 10px; font-size: 12px; margin-bottom: 6px; }
+    .clear-uf-btn { background: var(--navy); color: #fff; border: none; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -1276,6 +1285,8 @@
     let currentRegion = "all";
     let currentSpecial = "all";
     let searchQuery = "";
+    let activeUnivFilter = "";
+    let activeZoneFilter = "";
     let visibleLimit = PAGE_SIZE;
     let activeItem = null;
     let activeTab = "text";
@@ -1331,6 +1342,8 @@
         if (currentStance === "찬성" && !(item.stance || "").includes("찬성")) return false;
         if (currentStance === "혼재" && !(item.stance || "").includes("혼재")) return false;
         if (currentRegion !== "all" && item.region !== currentRegion) return false;
+        if (activeUnivFilter && item.university !== activeUnivFilter) return false;
+        if (activeZoneFilter && (UNIV_ZONES[item.university] || "기타·연합") !== activeZoneFilter) return false;
         if (currentSpecial === "photo" && getImages(item).length === 0) return false;
         if (currentSpecial === "video" && getVideos(item).length === 0) return false;
         if (currentSpecial === "org" && !item.orgSuspect) return false;
@@ -1741,6 +1754,7 @@
         regionBarsEl.appendChild(btn);
       }
 
+      const UNIV_ZONES = {"고려대학교": "성북·동대문", "경희대학교": "성북·동대문", "서울시립대학교": "성북·동대문", "한국외국어대학교": "성북·동대문", "국민대학교": "성북·동대문", "동덕여자대학교": "성북·동대문", "성신여자대학교": "성북·동대문", "한성대학교": "성북·동대문", "경희사이버대학교": "성북·동대문", "서경대학교": "성북·동대문", "연세대학교": "서대문·마포", "이화여자대학교": "서대문·마포", "명지대학교": "서대문·마포", "서강대학교": "서대문·마포", "홍익대학교": "서대문·마포", "추계예술대학교": "서대문·마포", "명지전문대학": "서대문·마포", "감리교신학대학교": "서대문·마포", "서울대학교": "관악·동작·서초", "중앙대학교": "관악·동작·서초", "숭실대학교": "관악·동작·서초", "서울교육대학교": "관악·동작·서초", "총신대학교": "관악·동작·서초", "건국대학교": "광진·성동", "한양대학교": "광진·성동", "세종대학교": "광진·성동", "장로회신학대학교": "광진·성동", "한양여자대학교": "광진·성동", "한양사이버대학교": "광진·성동", "서울과학기술대학교": "노원·도봉·강북", "서울여자대학교": "노원·도봉·강북", "덕성여자대학교": "노원·도봉·강북", "광운대학교": "노원·도봉·강북", "인덕대학교": "노원·도봉·강북", "한국성서대학교": "노원·도봉·강북", "삼육대학교": "노원·도봉·강북", "서울사이버대학교": "노원·도봉·강북", "성균관대학교": "종로·중구", "동국대학교": "종로·중구", "한국방송통신대학교": "종로·중구", "상명대학교": "종로·중구", "성공회대학교": "구로·양천·영등포·강서", "동양미래대학교": "구로·양천·영등포·강서", "서울 성남고등학교": "구로·양천·영등포·강서", "서울 신연중학교": "구로·양천·영등포·강서", "강서대학교": "구로·양천·영등포·강서", "단국대학교": "용인·수원·화성", "경기대학교": "용인·수원·화성", "아주대학교": "용인·수원·화성", "강남대학교": "용인·수원·화성", "용인대학교": "용인·수원·화성", "수원대학교": "용인·수원·화성", "협성대학교": "용인·수원·화성", "경기 용인 소재 고등학교(교명 비공개)": "용인·수원·화성", "가천대학교": "성남·광주·이천", "을지대학교": "성남·광주·이천", "청강문화산업대학교": "성남·광주·이천", "서울장신대학교": "성남·광주·이천", "성남 보평고등학교·판교고등학교": "성남·광주·이천", "성남 분당중앙고등학교": "성남·광주·이천", "가톨릭대학교": "안양·부천·시흥", "안양대학교": "안양·부천·시흥", "성결대학교": "안양·부천·시흥", "대림대학교": "안양·부천·시흥", "서울신학대학교": "안양·부천·시흥", "한국공학대학교": "안양·부천·시흥", "대진대학교": "고양·포천·의정부", "한국항공대학교": "고양·포천·의정부", "차의과학대학교": "고양·포천·의정부", "신한대학교": "고양·포천·의정부", "농협대학교": "고양·포천·의정부", "한신대학교": "평택·오산·안성", "평택대학교": "평택·오산·안성", "동아방송예술대학교": "평택·오산·안성", "안성시 대학생 연합": "평택·오산·안성", "평택 청옥중학교": "평택·오산·안성", "영남대학교": "경산·영천", "대구대학교": "경산·영천", "대구가톨릭대학교": "경산·영천", "경일대학교": "경산·영천", "영남신학대학교": "경산·영천", "대구한의대학교": "경산·영천", "한동대학교": "포항", "포항공과대학교(POSTECH)": "포항", "국립금오공과대학교": "구미·김천·안동", "경운대학교": "구미·김천·안동", "국립금오공과대학교·경운대학교·한국폴리텍대학 구미캠퍼스·구미대학교": "구미·김천·안동", "김천대학교": "구미·김천·안동", "국립경국대학교": "구미·김천·안동", "구미지역 고등학교 8곳(교명 비공개)": "구미·김천·안동", "부산대학교": "금정·동래·부산진", "부산외국어대학교": "금정·동래·부산진", "동의대학교": "금정·동래·부산진", "동아대학교": "사하·서·사상·영도", "신라대학교": "사하·서·사상·영도", "동서대학교": "사하·서·사상·영도", "국립한국해양대학교": "사하·서·사상·영도", "고신대학교": "사하·서·사상·영도", "국립부경대학교": "남구·수영", "동명대학교": "남구·수영", "경성대학교": "남구·수영", "한국과학기술원(KAIST)": "유성구", "충남대학교": "유성구", "국립한밭대학교": "유성구", "충남대학교 외 대전·충청권 대학 연합": "유성구", "한남대학교": "동구·대덕구", "우송대학교": "동구·대덕구", "대전대학교": "동구·대덕구", "배재대학교": "서구·중구", "목원대학교": "서구·중구", "대전 보문고등학교": "서구·중구", "전남대학교": "북구(용봉)", "조선대학교": "동구(서석)", "광주대학교": "남구", "경남대학교": "창원·마산", "국립창원대학교": "창원·마산", "마산대학교": "창원·마산", "인제대학교": "김해·양산", "가야대학교": "김해·양산", "영산대학교": "김해·양산", "경상국립대학교": "진주", "계명대학교": "달서·달성", "대구경북과학기술원(DGIST)": "달서·달성", "경북대학교": "북구·남구·수성", "대구교육대학교": "북구·남구·수성", "대구보건대학교": "북구·남구·수성", "대구과학고등학교": "북구·남구·수성", "대구 강북고등학교": "북구·남구·수성", "순천향대학교": "천안·아산", "호서대학교": "천안·아산", "선문대학교": "천안·아산", "남서울대학교": "천안·아산", "한국기술교육대학교": "천안·아산", "백석대학교": "천안·아산", "국립공주대학교": "공주·서산", "한서대학교": "공주·서산", "인천대학교": "연수·송도", "인하대학교": "미추홀·연합", "인천대학교·인하대학교(연합)": "미추홀·연합", "전북대학교": "전주", "전주대학교": "전주", "원광대학교": "익산", "국립군산대학교": "군산", "강원대학교": "춘천·강릉", "춘천교육대학교": "춘천·강릉", "한림대학교": "춘천·강릉", "한림성심대학교": "춘천·강릉", "가톨릭관동대학교": "춘천·강릉", "충북대학교": "청주", "서원대학교": "청주", "가톨릭꽃동네대학교": "청주", "국립한국교통대학교": "충주", "세명대학교": "제천"};
       function renderDetail(region) {
         const box = document.getElementById("mapDetail");
         let name, info;
@@ -1755,7 +1769,48 @@
           name = region;
           info = stats[region];
         }
-        const topUnivs = Object.entries(info.univs).sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+        const zoneMap = {};
+        for (const [u, c] of Object.entries(info.univs)) {
+          const z = UNIV_ZONES[u] || "기타·연합";
+          if (!zoneMap[z]) zoneMap[z] = { total: 0, univs: [] };
+          zoneMap[z].total += c;
+          zoneMap[z].univs.push([u, c]);
+        }
+        const zones = Object.entries(zoneMap).sort((a, b) => b[1].total - a[1].total);
+        for (const [, zd] of zones) zd.univs.sort((a, b) => b[1] - a[1]);
+
+        const activeChipHtml = (activeUnivFilter || activeZoneFilter)
+          ? `<div class="active-filter-bar"><span>필터: <strong>${escapeHtml(activeUnivFilter || activeZoneFilter)}</strong>만 보는 중</span><button type="button" class="clear-uf-btn" id="clearUnivFilterBtn">전체 보기 ×</button></div>`
+          : "";
+
+        let zonesHtml = "";
+        if (region === "all") {
+          const topAll = Object.entries(info.univs).sort((a, b) => b[1] - a[1]).slice(0, 12);
+          zonesHtml = `
+            <div class="zone-hint">지도에서 시·도를 누르면 구역(시·군·구)별 전체 대학이 펼쳐집니다 · 대학을 누르면 해당 학교 글만 모아 봅니다</div>
+            <div class="map-detail-univs">
+              ${topAll.map(([u, c]) => `<button type="button" class="univ-tag ${activeUnivFilter === u ? "is-picked" : ""}" data-u="${escapeHtml(u)}">${emblemHtml(u, 17)}<span>${escapeHtml(u)} ${c}</span></button>`).join("")}
+            </div>
+          `;
+        } else {
+          zonesHtml = `
+            <div class="zone-hint">구역명이나 학교를 누르면 해당 게시물만 바로 모아 봅니다</div>
+            <div class="zone-groups">
+              ${zones.map(([z, zd]) => `
+                <div class="zone-box">
+                  <button type="button" class="zone-head ${activeZoneFilter === z ? "is-picked" : ""}" data-z="${escapeHtml(z)}">
+                    <span>📍 ${escapeHtml(z)}</span><span class="zone-cnt">${zd.total}건</span>
+                  </button>
+                  <div class="map-detail-univs">
+                    ${zd.univs.map(([u, c]) => `<button type="button" class="univ-tag ${activeUnivFilter === u ? "is-picked" : ""}" data-u="${escapeHtml(u)}">${emblemHtml(u, 16)}<span>${escapeHtml(u)} ${c}</span></button>`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+
         box.innerHTML = `
           <div class="map-detail-top">
             <span class="map-detail-name">${name}</span>
@@ -1766,15 +1821,37 @@
             <div style="flex:${info.pro};background:var(--pro)"></div>
             <div style="flex:${info.mix};background:var(--mixed)"></div>
           </div>
-          <div class="map-detail-univs">
-            ${topUnivs.map(([u, c]) => `<button type="button" class="univ-tag" data-u="${u}">${emblemHtml(u, 17)}<span>${u} ${c}</span></button>`).join("")}
-          </div>
+          ${activeChipHtml}
+          ${zonesHtml}
         `;
+
+        const clrBtn = document.getElementById("clearUnivFilterBtn");
+        if (clrBtn) {
+          clrBtn.addEventListener("click", () => {
+            activeUnivFilter = "";
+            activeZoneFilter = "";
+            visibleLimit = PAGE_SIZE;
+            renderDetail(activeRegion);
+            renderGrid();
+          });
+        }
+        box.querySelectorAll(".zone-head").forEach(b => {
+          b.addEventListener("click", () => {
+            const z = b.dataset.z;
+            activeZoneFilter = (activeZoneFilter === z) ? "" : z;
+            activeUnivFilter = "";
+            visibleLimit = PAGE_SIZE;
+            renderDetail(activeRegion);
+            renderGrid();
+          });
+        });
         box.querySelectorAll(".univ-tag").forEach(b => {
           b.addEventListener("click", () => {
-            searchInput.value = b.dataset.u;
-            activeSearch = b.dataset.u.toLowerCase();
+            const u = b.dataset.u;
+            activeUnivFilter = (activeUnivFilter === u) ? "" : u;
+            activeZoneFilter = "";
             visibleLimit = PAGE_SIZE;
+            renderDetail(activeRegion);
             renderGrid();
           });
         });
@@ -1791,6 +1868,9 @@
       function selectMapRegion(r) {
         const next = activeRegion === r ? "all" : r;
         activeRegion = next;
+        currentRegion = next;
+        activeUnivFilter = "";
+        activeZoneFilter = "";
         regionSelect.value = next;
         visibleLimit = PAGE_SIZE;
         syncMapUI(next);
@@ -1799,6 +1879,9 @@
 
       document.getElementById("mapResetBtn").addEventListener("click", () => {
         activeRegion = "all";
+        currentRegion = "all";
+        activeUnivFilter = "";
+        activeZoneFilter = "";
         regionSelect.value = "all";
         visibleLimit = PAGE_SIZE;
         syncMapUI("all");
