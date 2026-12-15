@@ -312,7 +312,7 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       margin-bottom: 10px;
     }
     .map-head {
@@ -320,16 +320,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .map-title {
       font-size: 13px;
       font-weight: 700;
       color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      letter-spacing: -0.01em;
     }
     .map-head-actions {
       display: flex;
@@ -339,77 +336,71 @@
     .map-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
-      align-items: start;
+      gap: 16px;
+      align-items: center;
     }
     @media (min-width: 720px) {
       .map-grid {
-        grid-template-columns: minmax(250px, 310px) 1fr;
+        grid-template-columns: 270px 1fr;
       }
     }
     .korea-svg-wrap {
-      position: relative;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px;
+      background: transparent;
+      padding: 4px 0;
     }
     .korea-svg {
       width: 100%;
+      max-width: 270px;
+      margin: 0 auto;
       height: auto;
       display: block;
       user-select: none;
     }
     .kr-region {
       stroke: var(--surface);
-      stroke-width: 1.5;
+      stroke-width: 1.4;
+      stroke-linejoin: round;
       cursor: pointer;
-      transition: filter 0.15s, stroke 0.15s, stroke-width 0.15s;
+      transition: opacity 0.15s, stroke 0.15s;
     }
-    .kr-region:hover {
-      filter: brightness(0.92);
-      stroke: var(--ink);
-      stroke-width: 2;
-    }
-    .kr-region.active {
-      stroke: var(--accent);
-      stroke-width: 2.6;
-    }
-    .kr-pin {
-      cursor: pointer;
-    }
-    .kr-pin rect {
+    .kr-region:hover { opacity: 0.85; stroke: var(--ink); stroke-width: 1.6; }
+    .kr-region.active { stroke: var(--ink); stroke-width: 2; }
+    .kr-pin { cursor: pointer; }
+    .kr-pin circle.dot-bg {
       fill: var(--surface);
-      stroke: var(--line);
-      stroke-width: 1.1;
-      rx: 6;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.12));
-    }
-    .kr-pin.active rect {
-      fill: var(--accent);
       stroke: var(--accent);
+      stroke-width: 1.6;
+      transition: transform 0.15s, fill 0.15s;
     }
-    .kr-pin text {
+    .kr-pin.active circle.dot-bg {
+      fill: var(--accent);
+      stroke: var(--surface);
+      stroke-width: 1.8;
+    }
+    .kr-pin .pin-ico {
+      font-size: 9px;
+      pointer-events: none;
+    }
+    .kr-pin .pin-lbl {
       font-size: 9.5px;
       font-weight: 700;
       fill: var(--ink);
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 3px;
+      stroke-linejoin: round;
       pointer-events: none;
     }
-    .kr-pin.active text {
-      fill: #fff;
-    }
+    .kr-pin.active .pin-lbl { fill: var(--accent); }
     .map-side {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
     .map-detail {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12.5px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
     }
     .map-detail-top {
       display: flex;
@@ -425,65 +416,77 @@
     }
     .map-detail-count {
       font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
     .map-detail-bar {
       display: flex;
-      height: 6px;
+      height: 5px;
       border-radius: 99px;
       overflow: hidden;
-      background: var(--line);
+      background: var(--surface-2);
       margin-bottom: 8px;
     }
     .map-detail-univs {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px 6px;
     }
     .univ-tag {
       font-size: 11px;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 99px;
       border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
+      background: transparent;
+      color: var(--ink-muted);
       cursor: pointer;
     }
-    .univ-tag:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .univ-tag:hover { border-color: var(--ink); color: var(--ink); }
     .region-bars {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 14px;
+    }
+    @media (min-width: 520px) {
+      .region-bars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .rbar-btn {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--surface);
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
       color: var(--ink);
       font-size: 11.5px;
-      font-weight: 600;
       cursor: pointer;
       text-align: left;
     }
-    .rbar-btn:hover { border-color: var(--ink-muted); }
-    .rbar-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+    .rbar-btn:hover { background: var(--surface-2); }
+    .rbar-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .rbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      width: 100%;
     }
-    .rbar-num {
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      opacity: 0.85;
+    .rbar-name { font-weight: 600; }
+    .rbar-num { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 11px; color: var(--ink-muted); }
+    .rbar-btn.active .rbar-num { color: var(--accent); }
+    .rbar-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .rbar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+      opacity: 0.72;
     }
 
     .stance-tiles {
@@ -1075,51 +1078,50 @@
 
             <div class="korea-map-panel" id="koreaMapPanel">
         <div class="map-head">
-          <span class="map-title">🗺️ 대한민국 시국선언 분포 · 학교 아이콘</span>
+          <span class="map-title">지역별 분포 지도</span>
           <div class="map-head-actions">
             <button class="chip active" id="mapResetBtn" type="button">전체 지역</button>
-            <button class="chip" id="mapToggleBtn" type="button">지도 접기</button>
+            <button class="chip" id="mapToggleBtn" type="button">접기</button>
           </div>
         </div>
         <div class="map-grid" id="mapGridBody">
           <div class="korea-svg-wrap">
-            <svg class="korea-svg" viewBox="0 0 320 400" role="img" aria-label="대한민국 지역별 시국선언 분포 지도">
+            <svg class="korea-svg" viewBox="0 0 300 390" role="img" aria-label="대한민국 지역별 시국선언 분포 지도">
               <!-- 강원 -->
-              <path class="kr-region" data-region="강원" d="M162,22 L212,18 L242,68 L258,120 L216,134 L178,120 L166,76 Z" />
+              <path class="kr-region" data-region="강원" d="M150,24 Q188,14 214,24 Q236,68 250,114 Q218,124 184,114 Q166,80 150,24 Z" />
               <!-- 경기 -->
-              <path class="kr-region" data-region="경기" d="M98,44 L162,22 L166,76 L178,120 L146,144 L104,132 L88,92 Z" />
+              <path class="kr-region" data-region="경기" d="M92,48 Q124,28 150,24 Q166,80 184,114 Q158,136 128,136 Q98,124 84,96 Q82,68 92,48 Z" />
               <!-- 인천 -->
-              <path class="kr-region" data-region="인천" d="M62,74 L92,68 L98,108 L68,116 Z" />
+              <path class="kr-region" data-region="인천" d="M58,78 Q78,68 88,78 Q90,104 72,110 Q56,102 58,78 Z" />
               <!-- 서울 -->
-              <path class="kr-region" data-region="서울" d="M114,78 L142,74 L148,102 L116,106 Z" />
+              <path class="kr-region" data-region="서울" d="M108,76 Q126,70 138,80 Q138,98 118,100 Q104,92 108,76 Z" />
               <!-- 충북 -->
-              <path class="kr-region" data-region="충북" d="M146,144 L178,120 L216,134 L196,192 L156,196 L140,168 Z" />
+              <path class="kr-region" data-region="충북" d="M138,134 Q168,120 198,122 Q192,166 174,192 Q146,192 134,162 Z" />
               <!-- 충남 -->
-              <path class="kr-region" data-region="충남" d="M68,144 L146,144 L140,168 L156,196 L124,222 L76,204 L62,170 Z" />
+              <path class="kr-region" data-region="충남" d="M70,136 Q104,130 138,134 Q134,162 146,192 Q116,214 78,200 Q60,170 70,136 Z" />
               <!-- 세종 -->
-              <path class="kr-region" data-region="세종" d="M126,164 L144,162 L146,182 L126,184 Z" />
+              <path class="kr-region" data-region="세종" d="M120,158 Q134,156 136,172 Q122,174 120,158 Z" />
               <!-- 대전 -->
-              <path class="kr-region" data-region="대전" d="M132,188 L156,186 L158,210 L134,212 Z" />
+              <path class="kr-region" data-region="대전" d="M126,180 Q146,178 148,198 Q128,200 126,180 Z" />
               <!-- 경북 -->
-              <path class="kr-region" data-region="경북" d="M216,134 L258,120 L276,178 L266,242 L216,242 L196,192 Z" />
+              <path class="kr-region" data-region="경북" d="M198,122 Q236,114 256,120 Q268,176 260,234 Q212,236 184,192 Q192,166 198,122 Z" />
               <!-- 대구 -->
-              <path class="kr-region" data-region="대구" d="M210,214 L238,212 L240,238 L210,240 Z" />
+              <path class="kr-region" data-region="대구" d="M204,206 Q226,204 228,226 Q204,228 204,206 Z" />
               <!-- 전북 -->
-              <path class="kr-region" data-region="전북" d="M84,220 L156,214 L176,256 L128,274 L82,258 Z" />
+              <path class="kr-region" data-region="전북" d="M82,212 Q126,202 162,208 Q168,244 134,262 Q82,256 76,232 Z" />
               <!-- 전남 -->
-              <path class="kr-region" data-region="전남" d="M64,264 L128,274 L168,280 L156,336 L98,342 L58,314 Z" />
+              <path class="kr-region" data-region="전남" d="M68,262 Q114,258 158,270 Q152,320 110,334 Q68,324 58,292 Z" />
               <!-- 광주 -->
-              <path class="kr-region" data-region="광주" d="M96,280 L124,278 L126,302 L98,304 Z" />
+              <path class="kr-region" data-region="광주" d="M92,276 Q114,274 116,294 Q92,296 92,276 Z" />
               <!-- 경남 -->
-              <path class="kr-region" data-region="경남" d="M176,256 L216,242 L254,262 L238,318 L168,312 L168,280 Z" />
+              <path class="kr-region" data-region="경남" d="M162,244 Q206,232 248,248 Q238,304 176,306 Q158,282 162,244 Z" />
               <!-- 울산 -->
-              <path class="kr-region" data-region="울산" d="M254,242 L278,242 L276,272 L252,270 Z" />
+              <path class="kr-region" data-region="울산" d="M248,236 Q268,236 266,262 Q244,262 248,236 Z" />
               <!-- 부산 -->
-              <path class="kr-region" data-region="부산" d="M238,280 L272,276 L268,306 L236,304 Z" />
+              <path class="kr-region" data-region="부산" d="M234,272 Q262,268 258,294 Q230,294 234,272 Z" />
               <!-- 제주 -->
-              <path class="kr-region" data-region="제주" d="M68,362 L134,356 L138,382 L70,386 Z" />
+              <path class="kr-region" data-region="제주" d="M72,354 Q104,344 132,352 Q130,372 96,374 Q68,370 72,354 Z" />
 
-              <!-- 학교 아이콘 핀 (JS가 수량 업데이트) -->
               <g id="mapPinsLayer"></g>
             </svg>
           </div>
@@ -1541,37 +1543,35 @@
         else stats[r].mix++;
         if (s.university) stats[r].univs[s.university] = (stats[r].univs[s.university] || 0) + 1;
       }
+      const maxRegion = Math.max(...Object.values(stats).map(v => v.total), 1);
 
       function heatColor(n) {
-        if (!n) return "#eceae2";
-        if (n >= 100) return "#c94b3b";
-        if (n >= 20) return "#de7664";
-        if (n >= 10) return "#eba494";
-        return "#f4cfc5";
+        if (!n) return "#eeece4";
+        if (n >= 100) return "#c84b3b";
+        if (n >= 20) return "#df7c6b";
+        if (n >= 10) return "#ebb0a3";
+        return "#f5d8d0";
       }
 
       const pinCoords = {
-        "서울": [132, 90],
-        "인천": [76, 92],
-        "경기": [146, 124],
-        "강원": [212, 74],
-        "충북": [178, 160],
-        "충남": [98, 178],
-        "세종": [134, 172],
-        "대전": [144, 200],
-        "경북": [238, 184],
-        "대구": [224, 226],
-        "전북": [126, 244],
-        "광주": [110, 290],
-        "전남": [92, 322],
-        "경남": [202, 284],
-        "울산": [264, 256],
-        "부산": [254, 292],
-        "제주": [102, 370]
+        "서울": [122, 86, 0, -14],
+        "인천": [72, 92, -16, 4],
+        "경기": [146, 114, 18, 6],
+        "강원": [204, 68, 0, 0],
+        "충북": [168, 152, 0, 0],
+        "충남": [96, 170, -10, 0],
+        "대전": [138, 190, 0, 14],
+        "경북": [228, 174, 0, 0],
+        "대구": [216, 216, 0, 12],
+        "전북": [120, 234, 0, 0],
+        "광주": [104, 284, -14, -4],
+        "전남": [108, 314, 0, 12],
+        "경남": [196, 274, 0, 0],
+        "부산": [248, 282, 16, 10],
+        "제주": [102, 362, 0, 14]
       };
 
-      const svgRegions = document.querySelectorAll(".kr-region");
-      svgRegions.forEach(el => {
+      document.querySelectorAll(".kr-region").forEach(el => {
         const r = el.dataset.region;
         const cnt = (stats[r] && stats[r].total) || 0;
         el.setAttribute("fill", heatColor(cnt));
@@ -1579,23 +1579,16 @@
       });
 
       const pinsLayer = document.getElementById("mapPinsLayer");
-      const pinOffsets = {
-        "서울": [0, -10], "인천": [-12, 0], "경기": [16, 12],
-        "세종": [-16, -8], "대전": [16, 12], "대구": [8, 4],
-        "울산": [12, -4], "부산": [10, 10], "광주": [-8, -6], "전남": [-4, 10]
-      };
-      for (const [r, [cx, cy]] of Object.entries(pinCoords)) {
+      for (const [r, [cx, cy, lx, ly]] of Object.entries(pinCoords)) {
         const cnt = (stats[r] && stats[r].total) || 0;
         if (!cnt) continue;
-        const [ox, oy] = pinOffsets[r] || [0, 0];
-        const x = cx + ox, y = cy + oy;
-        const label = `🏫${r} ${cnt}`;
-        const w = Math.max(48, label.length * 7.8);
         const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
         g.setAttribute("class", "kr-pin");
         g.setAttribute("data-region", r);
-        g.innerHTML = `<rect x="${x - w/2}" y="${y - 10}" width="${w}" height="19"></rect>`
-                    + `<text x="${x}" y="${y + 3}" text-anchor="middle">${label}</text>`;
+        const radius = cnt >= 100 ? 9 : cnt >= 20 ? 7.5 : 6;
+        g.innerHTML = `<circle class="dot-bg" cx="${cx}" cy="${cy}" r="${radius}"></circle>`
+                    + `<text class="pin-ico" x="${cx}" y="${cy + 3.2}" text-anchor="middle">🎓</text>`
+                    + `<text class="pin-lbl" x="${cx + lx}" y="${cy + ly + 3}" text-anchor="middle">${r} ${cnt}</text>`;
         g.addEventListener("click", (e) => { e.stopPropagation(); selectMapRegion(r); });
         pinsLayer.appendChild(g);
       }
@@ -1603,11 +1596,15 @@
       const regionBarsEl = document.getElementById("regionBars");
       const sortedRegions = Object.entries(stats).sort((a, b) => b[1].total - a[1].total);
       for (const [r, info] of sortedRegions) {
+        const pct = Math.max(4, Math.round((info.total / maxRegion) * 100));
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "rbar-btn";
         btn.dataset.region = r;
-        btn.innerHTML = `<span>🏫 ${r}</span><span class="rbar-num">${info.total}</span>`;
+        btn.innerHTML = `
+          <div class="rbar-row"><span class="rbar-name">${r}</span><span class="rbar-num">${info.total}</span></div>
+          <div class="rbar-track"><div class="rbar-fill" style="width:${pct}%"></div></div>
+        `;
         btn.addEventListener("click", () => selectMapRegion(r));
         regionBarsEl.appendChild(btn);
       }
@@ -1623,14 +1620,14 @@
             return acc;
           }, { total: 0, crit: 0, pro: 0, mix: 0, univs: {} });
         } else {
-          name = `🏫 ${region}`;
+          name = region;
           info = stats[region];
         }
-        const topUnivs = Object.entries(info.univs).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        const topUnivs = Object.entries(info.univs).sort((a, b) => b[1] - a[1]).slice(0, 6);
         box.innerHTML = `
           <div class="map-detail-top">
             <span class="map-detail-name">${name}</span>
-            <span class="map-detail-count">총 ${info.total}건 (비판 ${info.crit} · 찬성 ${info.pro}${info.mix ? ` · 혼재 ${info.mix}` : ""})</span>
+            <span class="map-detail-count">총 ${info.total}건 · 비판 ${info.crit} / 찬성 ${info.pro}${info.mix ? ` / 혼재 ${info.mix}` : ""}</span>
           </div>
           <div class="map-detail-bar">
             <div style="flex:${info.crit};background:var(--accent)"></div>
@@ -1638,7 +1635,7 @@
             <div style="flex:${info.mix};background:var(--mixed)"></div>
           </div>
           <div class="map-detail-univs">
-            ${topUnivs.map(([u, c]) => `<button type="button" class="univ-tag" data-u="${u}">🏫 ${u} (${c})</button>`).join("")}
+            ${topUnivs.map(([u, c]) => `<button type="button" class="univ-tag" data-u="${u}">${u} ${c}</button>`).join("")}
           </div>
         `;
         box.querySelectorAll(".univ-tag").forEach(b => {
@@ -1681,7 +1678,7 @@
       toggleBtn.addEventListener("click", () => {
         const hidden = mapBody.style.display === "none";
         mapBody.style.display = hidden ? "" : "none";
-        toggleBtn.textContent = hidden ? "지도 접기" : "지도 펼치기";
+        toggleBtn.textContent = hidden ? "접기" : "펼치기";
       });
 
       regionSelect.addEventListener("change", () => syncMapUI(regionSelect.value));
