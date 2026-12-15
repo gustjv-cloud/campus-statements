@@ -567,6 +567,34 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .sort-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f5f2eb;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .sort-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-family: inherit;
+    }
+    .sort-btn:hover {
+      color: var(--ink);
+    }
+    .sort-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
 
     .grid {
       display: grid;
@@ -1245,7 +1273,11 @@
 
     <div class="result-bar">
       <span id="resultCount"></span>
-      <span>정렬: 최신·사진·영상 우선</span>
+      <div class="sort-group" id="sortGroup" role="group" aria-label="피드 정렬">
+        <button type="button" class="sort-btn active" data-sort="recommended">추천순</button>
+        <button type="button" class="sort-btn" data-sort="popular">인기순</button>
+        <button type="button" class="sort-btn" data-sort="latest">최신순</button>
+      </div>
     </div>
 
     <main class="grid" id="cardGrid"></main>
@@ -1299,6 +1331,7 @@
     let currentStance = "all";
     let currentRegion = "all";
     let currentSpecial = "all";
+    let currentSort = "recommended";
     let searchQuery = "";
     let activeUnivFilter = "";
     let activeZoneFilter = "";
@@ -1385,7 +1418,29 @@
       });
 
       list.sort((a, b) => {
-        const score = (x) => (getVideos(x).length ? 4 : 0) + (getImages(x).length ? 2 : 0) + (x.full_text ? 1 : 0);
+        if (currentSort === "latest") {
+          const d = (b.date || "0000-00-00").localeCompare(a.date || "0000-00-00");
+          if (d !== 0) return d;
+          return (getImages(b).length + getVideos(b).length) - (getImages(a).length + getVideos(a).length);
+        }
+        if (currentSort === "popular") {
+          const popScore = (x) =>
+            getVideos(x).length * 5 +
+            getImages(x).length * 3 +
+            (Array.isArray(x.snsLinks) ? x.snsLinks.length * 3 : (x.sns_url ? 2 : 0)) +
+            (Array.isArray(x.sources) ? x.sources.length * 2 : 0) +
+            (Array.isArray(x.signatories) ? x.signatories.length : 0) +
+            (x.category === "onsite" ? 2 : x.category === "official" ? 1 : 0) +
+            (x.full_text ? 1 : 0);
+          const diff = popScore(b) - popScore(a);
+          if (diff !== 0) return diff;
+          return (b.date || "").localeCompare(a.date || "");
+        }
+        const score = (x) =>
+          (getVideos(x).length ? 4 : 0) +
+          (getImages(x).length ? 2 : 0) +
+          (x.category === "official" || x.category === "onsite" ? 1 : 0) +
+          (x.full_text ? 1 : 0);
         const diff = score(b) - score(a);
         if (diff !== 0) return diff;
         return (b.date || "").localeCompare(a.date || "");
@@ -1958,6 +2013,21 @@
 
       regionSelect.addEventListener("change", () => syncMapUI(regionSelect.value));
       syncMapUI("all");
+    })();
+
+    (function initSortGroup() {
+      const sortGroupEl = document.getElementById("sortGroup");
+      if (!sortGroupEl) return;
+      sortGroupEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".sort-btn");
+        if (!btn) return;
+        currentSort = btn.dataset.sort || "recommended";
+        sortGroupEl.querySelectorAll(".sort-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        visibleLimit = PAGE_SIZE;
+        renderGrid();
+      });
     })();
 
     (async function initVisitorCounter() {
