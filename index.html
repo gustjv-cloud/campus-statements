@@ -307,6 +307,185 @@
     .stance-bar .seg-pro { background: var(--pro); }
     .stance-bar .seg-mix { background: var(--mixed); }
 
+
+    .korea-map-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .map-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .map-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (min-width: 720px) {
+      .map-grid {
+        grid-template-columns: minmax(250px, 310px) 1fr;
+      }
+    }
+    .korea-svg-wrap {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .korea-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .kr-region {
+      stroke: var(--surface);
+      stroke-width: 1.5;
+      cursor: pointer;
+      transition: filter 0.15s, stroke 0.15s, stroke-width 0.15s;
+    }
+    .kr-region:hover {
+      filter: brightness(0.92);
+      stroke: var(--ink);
+      stroke-width: 2;
+    }
+    .kr-region.active {
+      stroke: var(--accent);
+      stroke-width: 2.6;
+    }
+    .kr-pin {
+      cursor: pointer;
+    }
+    .kr-pin rect {
+      fill: var(--surface);
+      stroke: var(--line);
+      stroke-width: 1.1;
+      rx: 6;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.12));
+    }
+    .kr-pin.active rect {
+      fill: var(--accent);
+      stroke: var(--accent);
+    }
+    .kr-pin text {
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: var(--ink);
+      pointer-events: none;
+    }
+    .kr-pin.active text {
+      fill: #fff;
+    }
+    .map-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .map-detail {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .map-detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .map-detail-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .map-detail-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .map-detail-bar {
+      display: flex;
+      height: 6px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--line);
+      margin-bottom: 8px;
+    }
+    .map-detail-univs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .univ-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .univ-tag:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .region-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 6px;
+    }
+    .rbar-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .rbar-btn:hover { border-color: var(--ink-muted); }
+    .rbar-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .rbar-num {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+    }
+
     .stance-tiles {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -894,6 +1073,63 @@
         </div>
       </div>
 
+            <div class="korea-map-panel" id="koreaMapPanel">
+        <div class="map-head">
+          <span class="map-title">🗺️ 대한민국 시국선언 분포 · 학교 아이콘</span>
+          <div class="map-head-actions">
+            <button class="chip active" id="mapResetBtn" type="button">전체 지역</button>
+            <button class="chip" id="mapToggleBtn" type="button">지도 접기</button>
+          </div>
+        </div>
+        <div class="map-grid" id="mapGridBody">
+          <div class="korea-svg-wrap">
+            <svg class="korea-svg" viewBox="0 0 320 400" role="img" aria-label="대한민국 지역별 시국선언 분포 지도">
+              <!-- 강원 -->
+              <path class="kr-region" data-region="강원" d="M162,22 L212,18 L242,68 L258,120 L216,134 L178,120 L166,76 Z" />
+              <!-- 경기 -->
+              <path class="kr-region" data-region="경기" d="M98,44 L162,22 L166,76 L178,120 L146,144 L104,132 L88,92 Z" />
+              <!-- 인천 -->
+              <path class="kr-region" data-region="인천" d="M62,74 L92,68 L98,108 L68,116 Z" />
+              <!-- 서울 -->
+              <path class="kr-region" data-region="서울" d="M114,78 L142,74 L148,102 L116,106 Z" />
+              <!-- 충북 -->
+              <path class="kr-region" data-region="충북" d="M146,144 L178,120 L216,134 L196,192 L156,196 L140,168 Z" />
+              <!-- 충남 -->
+              <path class="kr-region" data-region="충남" d="M68,144 L146,144 L140,168 L156,196 L124,222 L76,204 L62,170 Z" />
+              <!-- 세종 -->
+              <path class="kr-region" data-region="세종" d="M126,164 L144,162 L146,182 L126,184 Z" />
+              <!-- 대전 -->
+              <path class="kr-region" data-region="대전" d="M132,188 L156,186 L158,210 L134,212 Z" />
+              <!-- 경북 -->
+              <path class="kr-region" data-region="경북" d="M216,134 L258,120 L276,178 L266,242 L216,242 L196,192 Z" />
+              <!-- 대구 -->
+              <path class="kr-region" data-region="대구" d="M210,214 L238,212 L240,238 L210,240 Z" />
+              <!-- 전북 -->
+              <path class="kr-region" data-region="전북" d="M84,220 L156,214 L176,256 L128,274 L82,258 Z" />
+              <!-- 전남 -->
+              <path class="kr-region" data-region="전남" d="M64,264 L128,274 L168,280 L156,336 L98,342 L58,314 Z" />
+              <!-- 광주 -->
+              <path class="kr-region" data-region="광주" d="M96,280 L124,278 L126,302 L98,304 Z" />
+              <!-- 경남 -->
+              <path class="kr-region" data-region="경남" d="M176,256 L216,242 L254,262 L238,318 L168,312 L168,280 Z" />
+              <!-- 울산 -->
+              <path class="kr-region" data-region="울산" d="M254,242 L278,242 L276,272 L252,270 Z" />
+              <!-- 부산 -->
+              <path class="kr-region" data-region="부산" d="M238,280 L272,276 L268,306 L236,304 Z" />
+              <!-- 제주 -->
+              <path class="kr-region" data-region="제주" d="M68,362 L134,356 L138,382 L70,386 Z" />
+
+              <!-- 학교 아이콘 핀 (JS가 수량 업데이트) -->
+              <g id="mapPinsLayer"></g>
+            </svg>
+          </div>
+          <div class="map-side">
+            <div class="map-detail" id="mapDetail"></div>
+            <div class="region-bars" id="regionBars"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="filter-row" id="specialFilters">
         <span class="filter-label">모아보기</span>
         <button class="chip active" data-special="all">모두</button>
@@ -1292,6 +1528,166 @@
 
     renderGrid();
   
+
+    (function initKoreaMap() {
+      const stats = {};
+      for (const s of STATEMENTS) {
+        const r = s.region || "기타";
+        if (!stats[r]) stats[r] = { total: 0, crit: 0, pro: 0, mix: 0, univs: {} };
+        stats[r].total++;
+        const st = s.stance || "";
+        if (st.includes("비판")) stats[r].crit++;
+        else if (st.includes("찬성")) stats[r].pro++;
+        else stats[r].mix++;
+        if (s.university) stats[r].univs[s.university] = (stats[r].univs[s.university] || 0) + 1;
+      }
+
+      function heatColor(n) {
+        if (!n) return "#eceae2";
+        if (n >= 100) return "#c94b3b";
+        if (n >= 20) return "#de7664";
+        if (n >= 10) return "#eba494";
+        return "#f4cfc5";
+      }
+
+      const pinCoords = {
+        "서울": [132, 90],
+        "인천": [76, 92],
+        "경기": [146, 124],
+        "강원": [212, 74],
+        "충북": [178, 160],
+        "충남": [98, 178],
+        "세종": [134, 172],
+        "대전": [144, 200],
+        "경북": [238, 184],
+        "대구": [224, 226],
+        "전북": [126, 244],
+        "광주": [110, 290],
+        "전남": [92, 322],
+        "경남": [202, 284],
+        "울산": [264, 256],
+        "부산": [254, 292],
+        "제주": [102, 370]
+      };
+
+      const svgRegions = document.querySelectorAll(".kr-region");
+      svgRegions.forEach(el => {
+        const r = el.dataset.region;
+        const cnt = (stats[r] && stats[r].total) || 0;
+        el.setAttribute("fill", heatColor(cnt));
+        el.addEventListener("click", () => selectMapRegion(r));
+      });
+
+      const pinsLayer = document.getElementById("mapPinsLayer");
+      const pinOffsets = {
+        "서울": [0, -10], "인천": [-12, 0], "경기": [16, 12],
+        "세종": [-16, -8], "대전": [16, 12], "대구": [8, 4],
+        "울산": [12, -4], "부산": [10, 10], "광주": [-8, -6], "전남": [-4, 10]
+      };
+      for (const [r, [cx, cy]] of Object.entries(pinCoords)) {
+        const cnt = (stats[r] && stats[r].total) || 0;
+        if (!cnt) continue;
+        const [ox, oy] = pinOffsets[r] || [0, 0];
+        const x = cx + ox, y = cy + oy;
+        const label = `🏫${r} ${cnt}`;
+        const w = Math.max(48, label.length * 7.8);
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "kr-pin");
+        g.setAttribute("data-region", r);
+        g.innerHTML = `<rect x="${x - w/2}" y="${y - 10}" width="${w}" height="19"></rect>`
+                    + `<text x="${x}" y="${y + 3}" text-anchor="middle">${label}</text>`;
+        g.addEventListener("click", (e) => { e.stopPropagation(); selectMapRegion(r); });
+        pinsLayer.appendChild(g);
+      }
+
+      const regionBarsEl = document.getElementById("regionBars");
+      const sortedRegions = Object.entries(stats).sort((a, b) => b[1].total - a[1].total);
+      for (const [r, info] of sortedRegions) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rbar-btn";
+        btn.dataset.region = r;
+        btn.innerHTML = `<span>🏫 ${r}</span><span class="rbar-num">${info.total}</span>`;
+        btn.addEventListener("click", () => selectMapRegion(r));
+        regionBarsEl.appendChild(btn);
+      }
+
+      function renderDetail(region) {
+        const box = document.getElementById("mapDetail");
+        let name, info;
+        if (region === "all" || !stats[region]) {
+          name = "전국 전체";
+          info = Object.values(stats).reduce((acc, v) => {
+            acc.total += v.total; acc.crit += v.crit; acc.pro += v.pro; acc.mix += v.mix;
+            for (const [u, c] of Object.entries(v.univs)) acc.univs[u] = (acc.univs[u] || 0) + c;
+            return acc;
+          }, { total: 0, crit: 0, pro: 0, mix: 0, univs: {} });
+        } else {
+          name = `🏫 ${region}`;
+          info = stats[region];
+        }
+        const topUnivs = Object.entries(info.univs).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        box.innerHTML = `
+          <div class="map-detail-top">
+            <span class="map-detail-name">${name}</span>
+            <span class="map-detail-count">총 ${info.total}건 (비판 ${info.crit} · 찬성 ${info.pro}${info.mix ? ` · 혼재 ${info.mix}` : ""})</span>
+          </div>
+          <div class="map-detail-bar">
+            <div style="flex:${info.crit};background:var(--accent)"></div>
+            <div style="flex:${info.pro};background:var(--pro)"></div>
+            <div style="flex:${info.mix};background:var(--mixed)"></div>
+          </div>
+          <div class="map-detail-univs">
+            ${topUnivs.map(([u, c]) => `<button type="button" class="univ-tag" data-u="${u}">🏫 ${u} (${c})</button>`).join("")}
+          </div>
+        `;
+        box.querySelectorAll(".univ-tag").forEach(b => {
+          b.addEventListener("click", () => {
+            searchInput.value = b.dataset.u;
+            activeSearch = b.dataset.u.toLowerCase();
+            visibleLimit = PAGE_SIZE;
+            renderGrid();
+          });
+        });
+      }
+
+      function syncMapUI(region) {
+        document.querySelectorAll(".kr-region, .kr-pin, .rbar-btn").forEach(el => {
+          el.classList.toggle("active", el.dataset.region === region);
+        });
+        document.getElementById("mapResetBtn").classList.toggle("active", region === "all");
+        renderDetail(region);
+      }
+
+      function selectMapRegion(r) {
+        const next = activeRegion === r ? "all" : r;
+        activeRegion = next;
+        regionSelect.value = next;
+        visibleLimit = PAGE_SIZE;
+        syncMapUI(next);
+        renderGrid();
+      }
+
+      document.getElementById("mapResetBtn").addEventListener("click", () => {
+        activeRegion = "all";
+        regionSelect.value = "all";
+        visibleLimit = PAGE_SIZE;
+        syncMapUI("all");
+        renderGrid();
+      });
+
+      const toggleBtn = document.getElementById("mapToggleBtn");
+      const mapBody = document.getElementById("mapGridBody");
+      toggleBtn.addEventListener("click", () => {
+        const hidden = mapBody.style.display === "none";
+        mapBody.style.display = hidden ? "" : "none";
+        toggleBtn.textContent = hidden ? "지도 접기" : "지도 펼치기";
+      });
+
+      regionSelect.addEventListener("change", () => syncMapUI(regionSelect.value));
+      syncMapUI("all");
+    })();
+
     (async function initVisitorCounter() {
       try {
         if (location.protocol !== "https:" && location.protocol !== "http:") return;
