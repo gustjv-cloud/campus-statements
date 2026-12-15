@@ -1296,21 +1296,35 @@
       try {
         if (location.protocol !== "https:" && location.protocol !== "http:") return;
         const todayKst = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
-        const ns = "korea-campus-2026";
         let countedToday = false;
         try { countedToday = localStorage.getItem("kc_vday") === todayKst; } catch (_) {}
         const mode = countedToday ? "get" : "hit";
-        const [rDay, rTot] = await Promise.all([
-          fetch(`https://abacus.jasoncameron.dev/${mode}/${ns}/day-${todayKst}`),
-          fetch(`https://abacus.jasoncameron.dev/${mode}/${ns}/total`)
-        ]);
-        if (!rDay.ok || !rTot.ok) return;
-        const dDay = await rDay.json();
-        const dTot = await rTot.json();
-        if (typeof dDay.value !== "number" || typeof dTot.value !== "number") return;
+        let todayVal = null, totalVal = null;
+        try {
+          const rApi = await fetch(`/api/visits?mode=${mode}`, { cache: "no-store" });
+          if (rApi.ok) {
+            const dApi = await rApi.json();
+            if (typeof dApi.today === "number" && typeof dApi.total === "number") {
+              todayVal = dApi.today;
+              totalVal = dApi.total;
+            }
+          }
+        } catch (_) {}
+        if (todayVal === null) {
+          const ns = "korea-campus-2026";
+          const [rDay, rTot] = await Promise.all([
+            fetch(`https://abacus.jasoncameron.dev/${mode}/${ns}/day-${todayKst}`),
+            fetch(`https://abacus.jasoncameron.dev/${mode}/${ns}/total`)
+          ]);
+          if (!rDay.ok || !rTot.ok) return;
+          const [dDay, dTot] = await Promise.all([rDay.json(), rTot.json()]);
+          if (typeof dDay.value !== "number" || typeof dTot.value !== "number") return;
+          todayVal = dDay.value;
+          totalVal = dTot.value;
+        }
         try { localStorage.setItem("kc_vday", todayKst); } catch (_) {}
-        document.getElementById("todayVisits").textContent = dDay.value.toLocaleString("ko-KR") + "명";
-        document.getElementById("totalVisits").textContent = dTot.value.toLocaleString("ko-KR") + "명";
+        document.getElementById("todayVisits").textContent = todayVal.toLocaleString("ko-KR") + "명";
+        document.getElementById("totalVisits").textContent = totalVal.toLocaleString("ko-KR") + "명";
         document.getElementById("visitorStat").style.display = "inline";
       } catch (_) {}
     })();
